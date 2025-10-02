@@ -1,0 +1,56 @@
+const pagination = document.getElementById('pagination');
+
+
+function handlePagination(meta, links) {
+    pagination.innerHTML = '';
+    pagination.innerHTML += `
+            <button onclick="loadUrls(${meta.current_page - 1})" id="prevBtn" aria-label="Previous page" disabled class="flex items-center justify-center w-10 h-10 rounded-full bg-white shadow-md text-gray-600 disabled:cursor-not-allowed disabled:text-gray-400 hover:bg-indigo-100 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+            </button>
+        `;
+    if(links.prev) {
+        document.getElementById('prevBtn').disabled = false;
+    }
+
+    pagination.innerHTML += `
+            <button onclick="loadUrls(1)" id="firstPageBtn" aria-label="First page" disabled class="flex items-center justify-center w-10 h-10 rounded-full bg-white shadow-md text-gray-600 disabled:cursor-not-allowed disabled:text-gray-400 hover:bg-indigo-100 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7M20 19l-7-7 7-7" />
+                </svg>
+            </button>
+    `;
+    if(meta.current_page !== 1) {
+        document.getElementById('firstPageBtn').disabled = false;
+    }
+
+    pagination.innerHTML += `
+            <button id="currentPage" aria-label="Current page" disabled class="flex items-center justify-center w-10 h-10 rounded-full bg-white shadow-md text-gray-600 disabled:cursor-not-allowed disabled:text-gray-500 hover:bg-indigo-100 transition">
+                ${meta.current_page}
+            </button>
+    `;
+
+    pagination.innerHTML += `
+            <button onclick="loadUrls(${meta.last_page})" id="lastPageBtn" aria-label="Last page" disabled class="flex items-center justify-center w-10 h-10 rounded-full bg-white shadow-md text-gray-600 disabled:cursor-not-allowed disabled:text-gray-400 hover:bg-indigo-100 transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M4 5l7 7-7 7" />
+                </svg>
+            </button>
+    `;
+    if(meta.current_page !== meta.last_page) {
+        document.getElementById('lastPageBtn').disabled = false;
+    }
+
+    pagination.innerHTML += `
+            <button onclick="loadUrls(${meta.current_page + 1})" id="nextBtn" aria-label="Next page" disabled class="flex items-center justify-center w-10 h-10 rounded-full bg-white shadow-md text-gray-600 disabled:cursor-not-allowed disabled:text-gray-400 hover:bg-indigo-100 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </button>
+    `;
+    if(links.next) {
+        document.getElementById('nextBtn').disabled = false;
+    }
+}
+window.handlePagination = handlePagination;

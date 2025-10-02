@@ -1,0 +1,204 @@
+import './bootstrap';
+
+const origUrlInput = document.getElementById('original-url');
+const customAlias = document.getElementById('custom-alias');
+const linkName = document.getElementById('link-name');
+const submitBtn = document.getElementById('submit-btn');
+const submitText = document.getElementById('submitText');
+
+const urlList = document.getElementById('urlsList');
+const urlsContainer = document.getElementById('urlsContainer');
+const searchInput = document.getElementById('searchInput');
+
+const infoUi = document.getElementById('info-ui');
+const infoTitle = document.getElementById('info-title');
+const infoText = document.getElementById('info-text');
+
+loadUrls();
+
+searchInput.addEventListener('input', function () {
+    loadUrls();
+});
+
+function loadUrls(page = 1) {
+    
+    const searchVal = searchInput.value.toLowerCase().replace(" ","");
+
+    fetch(`${window.appRoutes.loadUrlsApi}?page=${page}&find=${searchVal}`, {
+        method: 'GET',
+        headers: {
+            'Accept': 'application/json'
+        }
+    })
+    .then(response => {
+        if(!response.ok) {
+            throw new Error(response.statusText);
+        }
+        return response.json();
+    })
+    .then(load => {
+
+        urlList.classList.remove('hidden');
+
+        if(!load.data || load.data.length === 0) {
+            urlList.classList.add('hidden');
+            infoUi.classList.remove('hidden');
+            infoTitle.textContent = 'No Urls Found'
+            infoText.textContent = 'We couldn’t find any URLs. Add your first one or refine your search.';
+            return;
+        }
+
+        infoUi.classList.add('hidden');
+
+        urlsContainer.innerHTML = load.data.map(url => `
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between p-4 border border-gray-200 rounded-lg">
+                <div class="flex-1 mb-4 md:mb-0 md:mr-4">
+                    <p class="text text-gray-900 font-medium mb-1 break-words">
+                        ${url.linkName}
+                    </p>
+                    <p class="text-sm text-gray-600 mb-1 max-w-xs sm:max-w-lg break-all">
+                        ${url.longUrl}
+                    </p>
+                    <a href="${window.appUrl}/${url.shortCode}" target="_blank" class="text-blue-600 font-medium truncate max-w-xs">
+                        ${window.appUrl}/${url.shortCode}
+                    </a>
+                    <p class="text-xs text-gray-500 mt-1">
+                        ${url.clicks} clicks
+                    </p>
+                </div>
+                <button
+                    id="deleteBtn"
+                    onclick="deleteUrl('${url.shortCode}', this)"
+                    class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-500 rounded-md w-full md:w-auto mr-0 sm:mr-4 mb-4 sm:mb-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                    data-url-code="${url.shortCode}"
+                >
+                    Delete
+                </button>
+                <button
+                    id="copyBtn"
+                    onclick="copyToClipboard('${window.appUrl}/${url.shortCode}', this)"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 hover:bg-gray-300 rounded-md w-full md:w-auto"
+                >
+                    Copy Link
+                </button>
+            </div>
+        `).join('');
+
+        handlePagination(load.meta, load.links);
+
+    })
+    .catch(error => {
+        console.error(error);
+        warningFire(error)
+    });
+}
+window.loadUrls = loadUrls;
+
+origUrlInput.addEventListener('input', function () {
+    if(origUrlInput.validity.valid) {
+        submitBtn.disabled = false;
+    } else {
+        submitBtn.disabled = true;
+    }
+});
+
+submitBtn.addEventListener('click', function() {
+    const button = this;
+    button.disabled = true;
+    submitText.innerHTML = `<span class="flex items-center"><span class="animate-spin mr-2"><i class="fa-solid fa-circle-notch"></i></span>Shortening...</span>`
+
+    fetch( window.appRoutes.submitApi, {
+        method: 'POST',
+        headers: {
+            'Content-type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        },
+        body: JSON.stringify({
+            longUrl: origUrlInput.value.trim(),
+            linkName: linkName.value.trim(),
+            customAlias: customAlias.value.trim()
+        })
+    })
+    .then(async response => {
+        const reply = await response.json();
+        if(!response.ok) {
+            console.log(response.statusText);
+            if(reply.errors) {
+                warningFire(reply.errors.join('<br>'));
+            } else {
+                warningFire(reply.message);
+            }
+            return;
+        }
+        
+        if(!reply.success) {
+            console.log('Response from server: '+reply.message);
+            warningFire(reply.message+'<br>'+reply.reason);
+            return;
+        }
+        alertFire('Success', reply.message);
+        origUrlInput.value = '';
+        linkName.value = '';
+        customAlias.value = '';
+        loadUrls();
+        warnCont.classList.add('hidden');
+    })
+    .catch(error => {
+        console.error(error);
+        warningFire(error);
+    }).finally(() => {
+        submitText.textContent = 'Create Short URL';
+        button.disabled = false;
+    });
+});
+
+function copyToClipboard(text, button) {
+    navigator.clipboard.writeText(text).then(() => {
+
+        alertFire('Success', 'URL Copied to Clipboard');
+        button.textContent = 'Copied';
+
+        setTimeout(() => {
+            button.textContent = 'Copy Link';
+        }, 5000);
+        warnCont.classList.add('hidden');
+    }).catch(err => {
+        console.error('Failed to copy: ', err);
+        warningFire('Failed to copy: '+err)
+    });
+}
+window.copyToClipboard = copyToClipboard;
+
+function deleteUrl(shortCode, button) {
+
+    showConfirmationModal("Confirm Delete?", "Are you sure you want to delete this URL?", () => {
+        button.disabled = true;
+        button.textContent = 'Deleting...';
+
+        fetch(`${window.appRoutes.deleteUrlApi}/${shortCode}`, {
+            method: 'DELETE',
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        })
+        .then(async response => {
+            const reply = await response.json();
+            if(reply.success) {
+                loadUrls();
+                alertFire('Success', reply.message);
+                warnCont.classList.add('hidden');
+            }
+        })
+        .catch(error => {
+            console.error(error);
+            warningFire(error);
+            return;
+        })
+        .finally(() => {
+            button.disabled = false;
+            button.textContent = 'Delete';
+        })
+    });
+}
+window.deleteUrl = deleteUrl;
