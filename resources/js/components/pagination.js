@@ -26,7 +26,7 @@ function handlePagination(meta, links) {
     }
 
     pagination.innerHTML += `
-            <button id="currentPage" aria-label="Current page" disabled class="flex items-center justify-center w-10 h-10 rounded-full bg-white shadow-md text-gray-600 disabled:cursor-not-allowed disabled:text-gray-500 hover:bg-indigo-100 transition">
+            <button id="currentPage" aria-label="Current page" disabled class="flex items-center justify-center w-10 h-10 rounded-full bg-white shadow-md text-gray-600 disabled:text-gray-500 hover:bg-indigo-100 transition">
                 ${meta.current_page}
             </button>
     `;
@@ -52,5 +52,11 @@ function handlePagination(meta, links) {
     if(links.next) {
         document.getElementById('nextBtn').disabled = false;
     }
+
+    pagination.innerHTML += `
+        <p class="block font-sans text-sm font-small leading-relaxed text-gray-700 antialiased break-words ml-2">
+            Showing ${meta.from} to ${meta.to} of ${meta.total} results
+        </p>
+    `;
 }
 window.handlePagination = handlePagination;

@@ -14,6 +14,7 @@ const infoUi = document.getElementById('info-ui');
 const infoTitle = document.getElementById('info-title');
 const infoText = document.getElementById('info-text');
 
+
 loadUrls();
 
 searchInput.addEventListener('input', function () {
@@ -67,19 +68,19 @@ function loadUrls(page = 1) {
                     </p>
                 </div>
                 <button
+                    id="copyBtn"
+                    onclick="copyToClipboard('${window.appUrl}/${url.shortCode}', this)"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 hover:bg-gray-300 rounded-md w-full md:w-auto mr-0 sm:mr-4 mb-4 sm:mb-0"
+                >
+                    Copy Link
+                </button>
+                <button
                     id="deleteBtn"
                     onclick="deleteUrl('${url.shortCode}', this)"
-                    class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-500 rounded-md w-full md:w-auto mr-0 sm:mr-4 mb-4 sm:mb-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-500 rounded-md w-full md:w-auto disabled:opacity-50 disabled:cursor-not-allowed"
                     data-url-code="${url.shortCode}"
                 >
                     Delete
-                </button>
-                <button
-                    id="copyBtn"
-                    onclick="copyToClipboard('${window.appUrl}/${url.shortCode}', this)"
-                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 hover:bg-gray-300 rounded-md w-full md:w-auto"
-                >
-                    Copy Link
                 </button>
             </div>
         `).join('');

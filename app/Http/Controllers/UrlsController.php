@@ -20,7 +20,7 @@ class UrlsController extends Controller
                 ->orWhere('short_code', 'like', "%{$search}%");
         }
         
-        $urls = $query->orderBy('id', 'DESC')->paginate(5);
+        $urls = $query->orderBy('id', 'DESC')->paginate(8);
 
         return new UrlCollection($urls);
     }
