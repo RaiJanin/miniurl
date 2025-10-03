@@ -13,6 +13,7 @@
                     <div id="urlsContainer" class="space-y-4"></div>
                     <div class="mt-10 text-xxs sm:text-sm px-4">
                         <nav id="pagination" aria-label="Pagination Navigation" class="inline-flex items-center space-x-2 text-sm font-semibold"></nav>
+                        <div id="pagination-meta" class="mt-2"></div>
                     </div>
                 </div>
             </div>

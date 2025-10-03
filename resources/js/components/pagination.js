@@ -1,4 +1,5 @@
 const pagination = document.getElementById('pagination');
+const paginationMeta = document.getElementById('pagination-meta');
 
 
 function handlePagination(meta, links) {
@@ -53,7 +54,7 @@ function handlePagination(meta, links) {
         document.getElementById('nextBtn').disabled = false;
     }
 
-    pagination.innerHTML += `
+    paginationMeta.innerHTML = `
         <p class="block font-sans text-sm font-small leading-relaxed text-gray-700 antialiased break-words ml-2">
             Showing ${meta.from} to ${meta.to} of ${meta.total} results
         </p>
