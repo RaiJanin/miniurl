@@ -16,6 +16,7 @@ class UrlResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'uuid' => $this->uuid,
             'longUrl' => $this->long_url,
             'linkName' => $this->link_name,
             'shortCode' => $this->short_code,

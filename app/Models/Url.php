@@ -9,6 +9,7 @@ class Url extends Model
     protected $table = 'minicodes';
 
     protected $fillable = [
+        'uuid',
         'long_url',
         'link_name',
         'short_code',

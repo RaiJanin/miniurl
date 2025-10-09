@@ -5,9 +5,6 @@
                     <p class="text-gray-600 text-sm">
                         Click the copy button to share your shortened links
                     </p>
-                    <!-- From Uiverse.io by antonypjohnson --> 
-                
-
                 </div>
                 <div class="px-6 pb-6">
                     <div id="urlsContainer" class="space-y-4"></div>

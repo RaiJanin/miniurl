@@ -114,6 +114,7 @@ submitBtn.addEventListener('click', function() {
             'Content-type': 'application/json',
             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
         },
+        credentials: 'include',
         body: JSON.stringify({
             longUrl: origUrlInput.value.trim(),
             linkName: linkName.value.trim(),

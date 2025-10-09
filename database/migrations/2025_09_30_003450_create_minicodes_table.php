@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('minicodes', function (Blueprint $table) {
             $table->id();
+            $table->string('uuid');
             $table->string('long_url');
             $table->string('link_name');
             $table->string('short_code');

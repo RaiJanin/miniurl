@@ -7,11 +7,17 @@ use App\Models\Url;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
+
 class UrlsController extends Controller
 {
     public function showUrls(Request $request)
     {
         $query = Url::query();
+
+        if($request->session()->has('uuid'))
+        {
+            $query->where('uuid', $request->session()->get('uuid'));
+        }
 
         if ($request->has('find') && !empty($request->find)) {
             $search = $request->find;
@@ -27,11 +33,12 @@ class UrlsController extends Controller
 
     public function createShortCode(Request $request)
     {
-    
+        $session = $request->session()->get('uuid');
+
         $validator = Validator::make($request->all(), [
             'longUrl' => 'required|url',
             'linkName' => 'nullable|string|max:255',
-            'customAlias' => 'nullable|min:8|max:20'
+            'customAlias' => 'nullable|max:20|min:8'
         ]);
 
         if($validator->fails())
@@ -42,7 +49,9 @@ class UrlsController extends Controller
             ], 422);
         }
 
-        $url = Url::where('long_url', $request->longUrl)->first();
+        $url = Url::where('long_url', $request->longUrl)
+                    ->where('uuid', $session)
+                    ->first();
 
         if($url)
         {
@@ -56,13 +65,16 @@ class UrlsController extends Controller
         if($request->filled('customAlias'))
         {
             $shortCode = $request->customAlias;
+            $verifyCode = Url::where('short_code', $shortCode)
+                                ->where('uuid', $session)
+                                ->first();
 
-            if(Url::where('short_code', $shortCode)->exists())
+            if($verifyCode)
             {
                 return response()->json([
                     'success' => false,
                     'message' => 'Custom alias already taken',
-                    'reason' => 'Custom alias name: '.$url->shortCode
+                    'reason' => 'Custom alias name: '.$verifyCode->short_code
                 ]);
             }
         }
@@ -72,7 +84,7 @@ class UrlsController extends Controller
             {
                 $shortCode = Url::generateCode(8);
             }
-            while(Url::where('short_code', $shortCode)->exists());
+            while(Url::where('short_code', $shortCode)->where('uuid', $session)->exists());
         }
 
         if($request->input('linkName'))
@@ -85,6 +97,7 @@ class UrlsController extends Controller
         }
 
         Url::create([
+            'uuid' => $session,
             'long_url' => $request->longUrl,
             'link_name' => $linkName,
             'short_code' => $shortCode,
