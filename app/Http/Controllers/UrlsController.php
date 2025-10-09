@@ -13,22 +13,32 @@ class UrlsController extends Controller
     public function showUrls(Request $request)
     {
         $query = Url::query();
+        $hasUrls = false;
 
         if($request->session()->has('uuid'))
         {
             $query->where('uuid', $request->session()->get('uuid'));
+            $hasUrls = Url::where('uuid', $request->session()->get('uuid'))->exists();
+
+            if ($request->has('find') && !empty($request->find)) {
+                $search = $request->find;
+                $query->where(function ($qu) use ($search) {
+                    $qu->where('link_name', 'like', "%{$search}%")
+                    ->orWhere('long_url', 'like', "%{$search}%")
+                    ->orWhere('short_code', 'like', "%{$search}%");
+                });
+            }
+        }
+        else
+        {
+            $hasUrls = Url::exists();
         }
 
-        if ($request->has('find') && !empty($request->find)) {
-            $search = $request->find;
-            $query->where('link_name', 'like', "%{$search}%")
-                ->orWhere('long_url', 'like', "%{$search}%")
-                ->orWhere('short_code', 'like', "%{$search}%");
-        }
-        
         $urls = $query->orderBy('id', 'DESC')->paginate(8);
 
-        return new UrlCollection($urls);
+        return (new UrlCollection($urls))->additional([
+            'hasUrls' => $hasUrls,
+        ]);
     }
 
     public function createShortCode(Request $request)
@@ -116,11 +126,11 @@ class UrlsController extends Controller
 
         if(!$url)
         {
-            abort(404);
+            return view('pages.error-V2');
         }
 
         $url->increment('clicks');
-        return redirect()->away($url->long_url);
+        return view('pages.timer')->with('going_to_link', $url->long_url);
     }
 
     public function deleteUrl($code) {

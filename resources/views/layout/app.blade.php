@@ -8,13 +8,12 @@
     <title>
         @yield('title')
     </title>
-    @include('includes.style-src')
     @yield('styles')
     @include('config')
 </head>
+@yield('second-body')
 <body class="min-h-screen bg-gray-50 p-4 md:p-8">
     @yield('main-section')
     @yield('scripts')
-    @include('includes.script-src')
 </body>
 </html>

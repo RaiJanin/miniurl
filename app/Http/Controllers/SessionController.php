@@ -16,36 +16,17 @@ class SessionController extends Controller
             $uuid = (string) Str::uuid();
             $request->session()->put('uuid', $uuid);
             $request->session()->save();
+            return view('pages.home')->with('displayAnn', true);
         }
 
-        return view('pages.home');
+        return view('pages.home')->with('displayAnn', false);
     }
 
     public function checkSession(Request $request) {
 
-        // dd([
-        //     'hasSession' => $request->hasSession(),
-        //     'sessionObject' => $request->session(),
-        // ]);
-
-        if(!$request->session()->has('uuid'))
-        {
-            return response()->json([
-                'success' => false,
-                'message' => 'No sessions found',
-                'session' => [
-                    $request->session()->all()
-                ],
-                
-            ]);
-        }
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Sessions found',
-            'session' => [
-                $request->session()->get('uuid')
-            ]
+        dd([
+            'hasSession' => $request->hasSession(),
+            'sessionObject' => $request->session(),
         ]);
     }
 }

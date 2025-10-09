@@ -2,8 +2,15 @@ const pagination = document.getElementById('pagination');
 const paginationMeta = document.getElementById('pagination-meta');
 
 
-function handlePagination(meta, links) {
-    pagination.innerHTML = '';
+function handlePagination(meta, links, enable) {
+    console.log("Enable pagination: "+enable);
+    if(!enable) {
+        pagination.innerHTML = '';
+        paginationMeta.innerHTML = '';
+        return;
+    }
+    
+    pagination.innerHTML ='';
     pagination.innerHTML += `
             <button onclick="loadUrls(${meta.current_page - 1})" id="prevBtn" aria-label="Previous page" disabled class="flex items-center justify-center w-10 h-10 rounded-full bg-white shadow-md text-gray-600 disabled:cursor-not-allowed disabled:text-gray-400 hover:bg-indigo-100 transition">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">

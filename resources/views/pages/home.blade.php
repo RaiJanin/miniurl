@@ -2,6 +2,11 @@
 
 @section('title', 'Mini Url || Create mini url')
 
+@section('styles')
+    @include('includes.style-src')
+    @vite('resources/css/spinner.css')
+@endsection
+
 @section('main-section')
 
     @include('components.alert-noti')
@@ -11,13 +16,27 @@
     <div class="max-w-4xl mx-auto">
         @include('ui.input-section')
         @include('components.warning-ui')
-        @include('components.search-ui')
         @include('ui.list-section')
         @include('components.info-ui')
     </div>
+
+    @if($displayAnn)
+        <div id="display-ann" class="hidden">
+            @include('components.cookie-ann')
+        </div>
+        <script>
+            setTimeout(() => {
+                document.getElementById('display-ann').classList.remove('hidden');
+            }, 1000);
+        </script>
+    @endif
 
     @include('components.confirm-ui')
 
     @include('components.footer')
 
+@endsection
+
+@section('scripts')
+    @include('includes.script-src')
 @endsection
