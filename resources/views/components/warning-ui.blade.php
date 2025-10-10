@@ -1,5 +1,5 @@
-<div id="warnCont" role="alert" class="border-s-4 border-red-700 bg-red-50 p-4 hidden mb-5">
-    <div class="flex items-center gap-2 text-red-700">
+<div id="warnCont" role="alert" class="border-s-4 p-4 hidden mb-5">
+    <div id="text-colors" class="flex items-center gap-2">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5">
             <path
                 fill-rule="evenodd"
@@ -8,17 +8,16 @@
             />
             </svg>
 
-            <strong class="font-medium"> Warning </strong>
+            <strong id="error-type" class="font-medium"></strong>
     </div>
 
-    <p id="warnMessage" class="mt-2 text-sm text-red-700"></p>
+    <p id="warnMessage" class="mt-2 text-sm"></p>
 
     <button id="closeWarn" class="relative text-sm inline-block m-4 px-4 py-2 text-center tracking-wide no-underline 
-            text-red-500 bg-transparent cursor-pointer 
-            border-2 border-red-100 rounded-lg 
+             bg-transparent cursor-pointer 
+            border-2 rounded-lg 
             transition-all duration-500 ease-out 
-            shadow-[inset_0_0_0_0_#bd1919] 
-            hover:text-white hover:shadow-[inset_0_-100px_0_0_#bd1919] 
+            hover:text-white
             active:scale-90">
             Okay
     </button>

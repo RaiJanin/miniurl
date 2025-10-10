@@ -1,4 +1,8 @@
 import './bootstrap';
+import '../js/components/alertFire.js';
+import '../js/components/confirmFire.js';
+import '../js/components/pagination.js';
+import '../js/components/warningFire.js';
 
 const urlInput = document.getElementById('urlInput');
 const origUrlInput = document.getElementById('original-url');
@@ -17,6 +21,10 @@ const infoUi = document.getElementById('info-ui');
 const infoTitle = document.getElementById('info-title');
 const infoText = document.getElementById('info-text');
 
+const pagination = document.getElementById('pagination');
+const paginationMeta = document.getElementById('pagination-meta');
+
+const loader1 = document.getElementById('loader-1');
 
 loadUrls();
 
@@ -26,6 +34,11 @@ searchInput.addEventListener('input', function () {
 
 function loadUrls(page = 1) {
     
+    loader1.classList.remove('hidden');
+    urlsContainer.innerHTML = '';
+    pagination.innerHTML = '';
+    paginationMeta.innerHTML = '';
+
     const searchVal = searchInput.value.toLowerCase().replace(" ","");
 
     fetch(`${window.appRoutes.loadUrlsApi}?page=${page}&find=${searchVal}`, {
@@ -77,7 +90,7 @@ function loadUrls(page = 1) {
                     <p class="text-sm text-gray-600 mb-1 max-w-xs sm:max-w-lg break-all">
                         ${url.longUrl}
                     </p>
-                    <a href="/${url.shortCode}" target="_blank" class="text-blue-600 font-medium truncate max-w-xs">
+                    <a href="/${url.shortCode}" id="href-click" target="_blank" class="text-blue-600 font-medium truncate max-w-xs">
                         ${window.appUrl}/${url.shortCode}
                     </a>
                     <p class="text-xs text-gray-500 mt-1">
@@ -100,15 +113,26 @@ function loadUrls(page = 1) {
             </div>
         `).join('');
 
+        document.getElementById('href-click').addEventListener('click', function () {
+            loadUrls();
+        });
+
     })
     .catch(error => {
         console.error(error);
-        warningFire(error)
-    });
+        warningFire(error, 'error')
+    })
+    .finally(() => {
+        loader1.classList.add('hidden');
+    })
 }
 window.loadUrls = loadUrls;
 
 origUrlInput.addEventListener('input', function () {
+    if(!origUrlInput.value.trim()) {
+        submitBtn.disabled = true;
+        return;
+    }
     if(origUrlInput.validity.valid) {
         submitBtn.disabled = false;
     } else {
@@ -139,32 +163,34 @@ submitBtn.addEventListener('click', function() {
         if(!response.ok) {
             console.log(response.statusText);
             if(reply.errors) {
-                warningFire(reply.errors.join('<br>'));
+                console.log("sHOW ERRORS LOG: "+reply.errors);
+                warningFire(reply.errors.join('<br>'), 'caution');
             } else {
-                warningFire(reply.message);
+                warningFire(reply.message, 'caution');
             }
             return;
         }
         
         if(!reply.success) {
             console.log('Response from server: '+reply.message);
-            warningFire(reply.message+'<br>'+reply.reason);
+            warningFire(reply.message+'<br>'+reply.reason, 'caution');
             return;
         }
         alertFire('Success', reply.message);
         origUrlInput.value = '';
         linkName.value = '';
         customAlias.value = '';
-        loadUrls();
         warnCont.classList.add('hidden');
+        loadUrls();
     })
     .catch(error => {
         console.error(error);
-        warningFire(error);
+        warningFire(error, 'error');
     }).finally(() => {
         submitText.textContent = 'Create Short URL';
-        button.disabled = false;
-        urlInput.scrollIntoView({block: 'start', behavior: 'smooth'});
+        button.disabled = true;
+        urlList.classList.remove('hidden');
+        urlList.scrollIntoView({block: 'nearest', behavior: 'smooth'});
     });
 });
 
@@ -180,7 +206,7 @@ function copyToClipboard(text, button) {
         warnCont.classList.add('hidden');
     }).catch(err => {
         console.error('Failed to copy: ', err);
-        warningFire('Failed to copy: '+err)
+        warningFire('Failed to copy: '+err, 'error')
     });
 }
 window.copyToClipboard = copyToClipboard;
@@ -208,7 +234,7 @@ function deleteUrl(shortCode, button) {
         })
         .catch(error => {
             console.error(error);
-            warningFire(error);
+            warningFire(error, 'error');
             return;
         })
         .finally(() => {
@@ -218,3 +244,8 @@ function deleteUrl(shortCode, button) {
     });
 }
 window.deleteUrl = deleteUrl;
+
+function refreshList() {
+    loadUrls();
+}
+window.refreshList = refreshList;

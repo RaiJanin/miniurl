@@ -3,8 +3,8 @@
 @section('title', 'Mini Url || Create mini url')
 
 @section('styles')
-    @include('includes.style-src')
-    @vite('resources/css/spinner.css')
+    <link rel="stylesheet" href="{{ asset('css/spinner.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/loader1.css') }}">
 @endsection
 
 @section('main-section')

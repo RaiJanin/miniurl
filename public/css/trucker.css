@@ -1,7 +1,10 @@
 /* From Uiverse.io by vinodjangid07 */ 
 .loader {
-  width: fit-content;
+  width: max-content;
   height: 10rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .truckWrapper {

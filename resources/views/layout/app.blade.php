@@ -8,6 +8,7 @@
     <title>
         @yield('title')
     </title>
+    @include('includes.style-src')
     @yield('styles')
     @include('config')
 </head>

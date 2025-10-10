@@ -19,19 +19,19 @@ class UrlsController extends Controller
         {
             $query->where('uuid', $request->session()->get('uuid'));
             $hasUrls = Url::where('uuid', $request->session()->get('uuid'))->exists();
-
-            if ($request->has('find') && !empty($request->find)) {
-                $search = $request->find;
-                $query->where(function ($qu) use ($search) {
-                    $qu->where('link_name', 'like', "%{$search}%")
-                    ->orWhere('long_url', 'like', "%{$search}%")
-                    ->orWhere('short_code', 'like', "%{$search}%");
-                });
-            }
         }
         else
         {
             $hasUrls = Url::exists();
+        }
+
+        if ($request->has('find') && !empty($request->find)) {
+            $search = $request->find;
+            $query->where(function ($qu) use ($search) {
+                $qu->where('link_name', 'like', "%{$search}%")
+                ->orWhere('long_url', 'like', "%{$search}%")
+                ->orWhere('short_code', 'like', "%{$search}%");
+            });
         }
 
         $urls = $query->orderBy('id', 'DESC')->paginate(8);
@@ -48,7 +48,7 @@ class UrlsController extends Controller
         $validator = Validator::make($request->all(), [
             'longUrl' => 'required|url',
             'linkName' => 'nullable|string|max:255',
-            'customAlias' => 'nullable|max:20|min:8'
+            'customAlias' => 'nullable|string|max:20|min:8'
         ]);
 
         if($validator->fails())
@@ -92,7 +92,7 @@ class UrlsController extends Controller
         {
             do 
             {
-                $shortCode = Url::generateCode(8);
+                $shortCode = Url::generateCode(6);
             }
             while(Url::where('short_code', $shortCode)->where('uuid', $session)->exists());
         }
@@ -130,7 +130,14 @@ class UrlsController extends Controller
         }
 
         $url->increment('clicks');
-        return view('pages.timer')->with('going_to_link', $url->long_url);
+        if($url->clicks == 1)
+        {
+            return view('pages.timer')->with('going_to_link', $url->long_url);
+        }
+        else
+        {
+            return redirect()->away($url->long_url);
+        }
     }
 
     public function deleteUrl($code) {
