@@ -3,7 +3,6 @@ const paginationMeta = document.getElementById('pagination-meta');
 
 
 function handlePagination(meta, links, enable) {
-    console.log("Enable pagination: "+enable);
     if(!enable) {
         pagination.innerHTML = '';
         paginationMeta.innerHTML = '';

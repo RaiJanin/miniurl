@@ -119,7 +119,6 @@ function loadUrls(page = 1) {
 
     })
     .catch(error => {
-        console.error(error);
         warningFire(error, 'error')
     })
     .finally(() => {
@@ -161,9 +160,8 @@ submitBtn.addEventListener('click', function() {
     .then(async response => {
         const reply = await response.json();
         if(!response.ok) {
-            console.log(response.statusText);
+            button.disabled = false;
             if(reply.errors) {
-                console.log("sHOW ERRORS LOG: "+reply.errors);
                 warningFire(reply.errors.join('<br>'), 'caution');
             } else {
                 warningFire(reply.message, 'caution');
@@ -172,8 +170,8 @@ submitBtn.addEventListener('click', function() {
         }
         
         if(!reply.success) {
-            console.log('Response from server: '+reply.message);
             warningFire(reply.message+'<br>'+reply.reason, 'caution');
+            button.disabled = false;
             return;
         }
         alertFire('Success', reply.message);
@@ -181,14 +179,13 @@ submitBtn.addEventListener('click', function() {
         linkName.value = '';
         customAlias.value = '';
         warnCont.classList.add('hidden');
+        button.disabled = true;
         loadUrls();
     })
     .catch(error => {
-        console.error(error);
         warningFire(error, 'error');
     }).finally(() => {
         submitText.textContent = 'Create Short URL';
-        button.disabled = true;
         urlList.classList.remove('hidden');
         urlList.scrollIntoView({block: 'nearest', behavior: 'smooth'});
     });
@@ -233,7 +230,6 @@ function deleteUrl(shortCode, button) {
             }
         })
         .catch(error => {
-            console.error(error);
             warningFire(error, 'error');
             return;
         })

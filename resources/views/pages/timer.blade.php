@@ -27,7 +27,7 @@
         <div>
             <div class="max-w-2xl mx-auto">
                 <h4 class="text-2xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                    Mini URL
+                    {{ config('app.name') }}
                 </h4>
             </div>
         </div>
